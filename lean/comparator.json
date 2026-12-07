@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Statement",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ZhangMajorization.zhang_commuting_eq",
+    "ZhangMajorization.zhang_conj55_d2_even_matrix",
+    "ZhangMajorization.zhang_conj55_d2_odd_nonneg_trace_matrix",
+    "ZhangMajorization.zhang_conj55_d2_odd_iff_matrix",
+    "ZhangMajorization.zhang_conj55_d3_pos_trace_odd_counterexample",
+    "ZhangMajorization.f_fourth_pos_separates_km9_from_weak_maj_matrix",
+    "ZhangMajorization.zhang_lemma23_top_proj_nonneg",
+    "ZhangMajorization.tridiagonal_degenerate_top_d5_d6",
+    "ZhangMajorization.zhang_thm53_commutator_sos_nonexistence_k5_k6"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

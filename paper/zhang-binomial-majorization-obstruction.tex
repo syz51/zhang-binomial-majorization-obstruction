@@ -1,0 +1,450 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Higher-Order Binomial Majorization: Complete 2x2 Classification and a 3x3 Positive Definite Obstruction to Zhang's Decomposition Template},
+  pdfauthor={Yizhe Sun},
+  pdfsubject={Matrix analysis, weak majorization, Ky Fan inequality, noncommutative binomial theorem, Zhang Conjecture 5.5, positive definite matrices, Lean 4 formal verification},
+]{hyperref}
+\emergencystretch=2em
+\allowdisplaybreaks
+\raggedbottom
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\RePart}{\mathrm{Re}\,}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\Mat}[1]{M_{#1}(\C)}
+\newcommand{\Herm}[1]{\mathcal{H}_{#1}}
+\newcommand{\PSD}[1]{\mathcal{H}_{#1}^{+}}
+\newcommand{\SPD}[1]{\mathcal{H}_{#1}^{++}}
+
+\title[Higher-Order Binomial Majorization and Zhang's Template]{Higher-Order Binomial Majorization: Complete $2 \times 2$ Classification and a $3 \times 3$ Positive Definite Obstruction to Zhang's Decomposition Template}
+
+\author{Yizhe Sun}
+\email{syzroy@gmail.com}
+\date{December 8, 2026}
+\thanks{Code, Lean~4 formalization, and scripts: \href{https://github.com/syz51/zhang-binomial-majorization-obstruction}{\nolinkurl{github.com/syz51/zhang-binomial-majorization-obstruction}}. Zenodo Concept DOI: \href{https://doi.org/10.5281/zenodo.24947323}{\nolinkurl{10.5281/zenodo.24947323}}. This focused note is Paper~2 of~3 journal-ready papers separated from the archival compendium \href{https://doi.org/10.5281/zenodo.24864983}{\nolinkurl{10.5281/zenodo.24864983}} (\nolinkurl{PALOMAR-2026-12-06-000007}).}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \vspace{-0.55em}%
+  \begin{center}\normalfont\footnotesize\href{mailto:syzroy@gmail.com}{\texttt{syzroy@gmail.com}}\end{center}%
+  \vspace{-0.55em}%
+}
+\makeatother
+
+\subjclass[2020]{Primary 15A42, 15A45; Secondary 15B57, 68V20}
+\keywords{Weak majorization, Ky Fan inequality, noncommutative binomial theorem, Zhang Conjecture 5.5, positive definite matrices, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let $R_k(A, B)$ denote the Hermitian part of $k!$ times the $k$-th Taylor coefficient of $e^{At} e^{Bt}$.
+Building on Zhang's cubic and quartic weak majorization theorems (\emph{Linear Algebra Appl.} 755, 2027) and the noncommutative binomial trace theorem of Kumar--Meka (2026), we settle Zhang's Conjecture~5.5 in dimension~$2$ and obstruct his higher-degree proof mechanism in dimension~$3$.
+For all $2 \times 2$ Hermitian $A, B$, weak majorization $\lambda((A+B)^{2n}) \prec_w \lambda(R_{2n}(A, B))$ holds for all $n \ge 0$ (with equality when $AB = BA$), while for noncommuting pairs at odd $2n + 1 \ge 5$ it holds iff $\tr(A + B) \ge 0$.
+We exhibit a positive-trace $3 \times 3$ counterexample for all odd $k \ge 5$ and separate $f^{(4)} > 0$ trace dominance from weak majorization on Pauli matrices.
+Finally, an explicit $3 \times 3$ strictly positive definite pair with $H = A + B = \diag(6, \frac{299}{50}, 2)$ directly obstructs Zhang's Proposition~5.1 reduction and Theorem~5.3 eq.~(5.1) commutator-plus-sum-of-squares (SOS) template at $k = 5, 6$, while preserving strict weak majorization through $k = 10$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Motivated by the classical Golden--Thompson trace inequality $\tr(e^{A+B}) \le \tr(e^A e^B)$~\cite{Golden1965,Thompson1965}, recent work has examined term-by-term powers in the Taylor expansion of $e^{(A+B)t}$ versus $e^{At} e^{Bt}$ for Hermitian matrices $A, B$.
+Let $\Mat{n}$ denote the algebra of $n \times n$ complex matrices with identity $I = I_n$, conjugate transpose $M^*$, Hermitian part $\RePart(M) := \frac{1}{2}(M + M^*)$, trace $\tr(M)$, standard basis vectors $e_1, \dots, e_n \in \C^n$, and matrix units $E_{ij} := e_i e_j^*$.
+Write
+\[
+  \Herm{n} := \{M \in \Mat{n} : M^* = M\}, \qquad
+  \PSD{n} := \{M \in \Herm{n} : M \succeq 0\}, \qquad
+  \SPD{n} := \{M \in \Herm{n} : M \succ 0\}
+\]
+for the sets of $n \times n$ Hermitian, positive semidefinite (PSD), and strictly positive definite (SPD) matrices, respectively, with Loewner order $M \preceq N \iff N - M \in \PSD{n}$.
+For $M \in \Herm{n}$, let $\lambda(M) = (\lambda_1(M), \dots, \lambda_n(M))$ be its eigenvalues in nonincreasing order $\lambda_1(M) \ge \dots \ge \lambda_n(M)$, and for $Y \in \Mat{n}$ let $s(Y) = (s_1(Y), \dots, s_n(Y))$ be its nonincreasing singular values.
+For nonincreasing vectors $x, y \in \R^n$, \emph{weak majorization} $x \prec_w y$ means $\sum_{j=1}^r x_j \le \sum_{j=1}^r y_j$ for every $1 \le r \le n$~\cite{Bhatia1997}.
+We denote the Pauli matrices by $\sigma_z := \bigl(\begin{smallmatrix} 1 & 0 \\ 0 & -1 \end{smallmatrix}\bigr)$ and $\sigma_x := \bigl(\begin{smallmatrix} 0 & 1 \\ 1 & 0 \end{smallmatrix}\bigr)$.
+
+For $A, B \in \Herm{n}$ and any integer $k \ge 0$, set $H := A + B$, $X := A - B$, and define the noncommutative binomial matrix $Q_k(A, B)$, its Hermitian part $R_k(A, B)$, and the discrepancy $D_k$:
+\[
+  Q_k(A, B) := \sum_{p=0}^k \binom{k}{p} A^p B^{k-p}, \qquad
+  R_k(A, B) := \RePart Q_k(A, B) = \frac{1}{2}\sum_{p=0}^k \binom{k}{p}\bigl(A^p B^{k-p} + B^{k-p} A^p\bigr),
+\]
+and $D_k := R_k(A, B) - H^k \in \Herm{n}$.
+Extending linearly to any real polynomial $f(x) = \sum_{k=0}^m c_k x^k$, we also write $R_f(A, B) := \sum_{k=0}^m c_k R_k(A, B) \in \Herm{n}$.
+Kumar and Meka~\cite{KumarMeka2026} proved the noncommutative binomial trace inequality $\tr(H^k) \le \tr(R_k(A, B))$ for all $A, B \in \Herm{n}$ when $k$ is even and for all $A, B \in \PSD{n}$ and all $k \ge 0$ (noting in~\cite[p.~1 and Footnote~2]{KumarMeka2026} that odd $k \ge 5$ fails for general non-PSD Hermitian pairs), together with a fourth-order functional extension $\tr(f(H)) \le \tr(R_f(A, B))$ for smooth functions with $f^{(4)} > 0$~\cite[Theorem~9]{KumarMeka2026}.
+
+Strengthening trace inequalities to weak majorization, Zhang~\cite{Zhang2026} proved $\lambda(H^k) \prec_w \lambda(R_k(A, B))$ (and hence $\lambda(H^k) \prec_w s(Q_k(A, B))$ by the Fan--Hoffman inequality~\cite{FanHoffman1955}) for $k = 3$ and $k = 4$ and all $A, B \in \Herm{n}$, using Ky Fan's variational principle~\cite{Fan1949} and explicit commutator identities for $D_3$ and $D_4$.
+In Section~5 of~\cite{Zhang2026}, Zhang formalized two general mechanisms for higher $k$:
+\begin{enumerate}
+  \item \emph{Fixed-$H$-eigenprojection Ky Fan reduction}~\cite[Proposition~5.1]{Zhang2026}: if $E_{k,r}$ is a spectral projection of $H^k$ onto its $r$ largest eigenvalues and $\tr(E_{k,r} D_k) \ge 0$ for all $1 \le r \le n$, then $\lambda(H^k) \prec_w \lambda(R_k(A, B))$.
+  \item \emph{Double-commutator-plus-sum-of-squares (SOS) decomposition}~\cite[Theorem~5.3, eq.~(5.1)]{Zhang2026}: if
+  \begin{equation}\label{eq:zhang-51}
+    D_k \;=\; \sum_{j=1}^m c_j\,[X, [X, F_j(H)]] \;+\; \sum_{q=1}^\ell W_q^* W_q
+  \end{equation}
+  for scalars $c_j \ge 0$, matrices $W_q \in \Mat{n}$, and Hermitian matrices $F_j(H)$ of the form $F_j(H) = f_j(H)$ with $f_j : \R \to \R$ nondecreasing when $k$ is odd, or $F_j(H) = f_j(H^2)$ with $f_j : [0, \infty) \to \R$ nondecreasing when $k$ is even (cf.~\cite[Remark~5.2]{Zhang2026}), then $\tr(E_{k,r} D_k) \ge 0$ for all $r$ and hence $\lambda(H^k) \prec_w \lambda(R_k(A, B))$.
+\end{enumerate}
+Zhang then posed Conjecture~5.5~\cite{Zhang2026}: does $\lambda(H^k) \prec_w \lambda(R_k(A, B))$ hold for all $A, B \in \Herm{n}$ and every $k \ge 5$? In Remark~5.6~\cite{Zhang2026}, he gave an explicit commutator expansion of $D_5$ and noted that it was unknown how to organize $D_5$ into the template~\eqref{eq:zhang-51}.
+
+In this note we give a complete picture of Conjecture~5.5 in dimension~$2$, clarify what fails for indefinite matrices in dimension~$3$ and for general $f^{(4)} > 0$ polynomials, and show that both of Zhang's higher-degree mechanisms~\cite[Proposition~5.1 and Theorem~5.3]{Zhang2026} fail already on $3 \times 3$ strictly positive definite matrices at $k = 5, 6$.
+
+\begin{theorem}[Complete $2 \times 2$ Classification and $3 \times 3$ Positive-Trace Failure]\label{thm:d2-classification}
+\leavevmode
+\begin{enumerate}
+  \item[\textup{(i)}] \textup{(Even degrees and commuting equality.)} For all $A, B \in \Herm{2}$ and every integer $n \ge 0$,
+  \[
+    \lambda\!\left((A + B)^{2n}\right) \;\prec_w\; \lambda\!\left(R_{2n}(A, B)\right).
+  \]
+  Moreover, in any dimension $d \ge 1$, if $AB = BA$ then $R_k(A, B) = (A + B)^k$ (hence $\lambda((A+B)^k) = \lambda(R_k(A, B))$) for every integer $k \ge 0$.
+  \item[\textup{(ii)}] \textup{(Complete $2 \times 2$ odd-degree classification.)} For all noncommuting $A, B \in \Herm{2}$ ($AB \neq BA$) and every integer $n \ge 2$ (odd degree $2n + 1 \ge 5$),
+  \[
+    \lambda\!\left((A + B)^{2n+1}\right) \;\prec_w\; \lambda\!\left(R_{2n+1}(A, B)\right)
+    \quad\Longleftrightarrow\quad
+    \tr(A + B) \;\ge\; 0.
+  \]
+  In particular, Conjecture~5.5 holds for all $A, B \in \PSD{2}$ and every $k \ge 0$, whereas every noncommuting pair $A, B \in \Herm{2}$ with $\tr(A + B) < 0$ violates weak majorization strictly in trace at every odd $k \ge 5$.
+  \item[\textup{(iii)}] \textup{(Dimension-$3$ positive-trace failure.)} The single-trace threshold $\tr(A + B) \ge 0$ is specific to $d = 2$: for the Hermitian pair $A = \diag(4, 0, -2)$ and $B = E_{23} + E_{32}$ in $\Herm{3}$, we have $\tr(A + B) = 2 > 0$, yet
+  \[
+    \tr\!\left(R_{2n+1}(A, B)\right) \;<\; \tr\!\left((A + B)^{2n+1}\right)
+  \]
+  (so $\lambda((A+B)^{2n+1}) \not\prec_w \lambda(R_{2n+1}(A, B))$) for every integer $n \ge 2$, with exact trace gap $\tr(R_5(A, B) - (A + B)^5) = -40$ at $k = 5$.
+\end{enumerate}
+\end{theorem}
+
+Even in dimension~$2$, where every even monomial $x^{2n}$ satisfies weak majorization unconditionally, the fourth-derivative-positive trace theorem of Kumar and Meka~\cite[Theorem~9]{KumarMeka2026} does not lift to weak majorization.
+
+\begin{proposition}[Separation of $f^{(4)} > 0$ Trace Dominance from Weak Majorization]\label{prop:f4-separation}
+For the Pauli matrices $A = \sigma_z$, $B = \sigma_x$ and the polynomial $f(x) = x^3 - 10x + \frac{1}{100} x^4$ (which satisfies $f^{(4)}(x) = \frac{6}{25} > 0$ everywhere on $\R$), we have
+\[
+  \tr\!\left(f(A + B)\right) = \frac{2}{25} \;<\; \frac{4}{25} = \tr\!\left(R_f(A, B)\right),
+\]
+yet $\lambda_1(R_f(A, B)) = \frac{2}{25} + 6\sqrt{2} < \frac{1}{25} + 8\sqrt{2} = \lambda_1(f(A + B))$, so $\lambda(f(A+B)) \not\prec_w \lambda(R_f(A, B))$.
+\end{proposition}
+
+Our second main theorem rules out extending either Proposition~5.1 or Theorem~5.3 (eq.~(5.1) of~\cite{Zhang2026}, displayed in~\eqref{eq:zhang-51}) to $k = 5, 6$, even when $A, B$ are strictly positive definite and $H = A + B$ has simple spectrum.
+
+\begin{theorem}[$3 \times 3$ SPD Obstruction to Zhang Proposition~5.1 and Theorem~5.3]\label{thm:spd-obstruction}
+Let
+\[
+  A \;:=\; \begin{pmatrix} 3 & 1 & 0 \\ 1 & 3 & 1 \\ 0 & 1 & 1 \end{pmatrix}, \qquad
+  B \;:=\; \begin{pmatrix} 3 & -1 & 0 \\ -1 & \tfrac{149}{50} & -1 \\ 0 & -1 & 1 \end{pmatrix},
+\]
+and set $H := A + B$, $X := A - B$, $D_k := R_k(A, B) - H^k$, and $E_1 := E_{11} = e_1 e_1^*$. Then:
+\begin{enumerate}
+  \item[\textup{(i)}] $A, B \in \SPD{3}$, and $H = \diag(6, \frac{299}{50}, 2)$ has strictly positive simple spectrum, so $E_1$ is the unique rank-$1$ spectral projection of $H^k$ associated with its largest eigenvalue for every $k \ge 1$.
+  \item[\textup{(ii)}] \textup{(Direct obstruction of Zhang~\cite[Proposition~5.1]{Zhang2026}.)}
+  \[
+    \RePart\tr(E_1 D_5) \;=\; -\frac{145562}{15625} \;<\; 0, \qquad
+    \RePart\tr(E_1 D_6) \;=\; -\frac{649928561}{1250000} \;<\; 0.
+  \]
+  Hence the fixed-$H$-eigenprojection Ky Fan reduction hypothesis $\tr(E_{k,r} D_k) \ge 0$ fails already at $r = 1$ for $k = 5, 6$ on $\SPD{3}$.
+  \item[\textup{(iii)}] \textup{(Nonexistence of Zhang~\cite[Theorem~5.3, eq.~(5.1)]{Zhang2026} decompositions.)} Neither $D_5$ admits a decomposition~\eqref{eq:zhang-51} with $c_j \ge 0$ and $F_j(H) = f_j(H)$ for nondecreasing $f_j : \R \to \R$, nor does $D_6$ admit a decomposition~\eqref{eq:zhang-51} with $c_j \ge 0$ and $F_j(H) = f_j(H^2)$ for nondecreasing $f_j : [0, \infty) \to \R$ (or equivalently $F_j(H) = g_j(H)$ for nondecreasing $g_j : \R \to \R$, since $H \succ 0$).
+\end{enumerate}
+\end{theorem}
+
+Crucially, Theorem~\ref{thm:spd-obstruction} is a \emph{proof-method obstruction} rather than a refutation of Conjecture~5.5 on $\SPD{n}$: as shown in Table~\ref{tab:spd-k3-10} of Section~\ref{sec:obstruction}, although $\tr(E_1 D_k) < 0$ persists for every $k \in \{5, 6, 7, 8, 9, 10\}$ on the witness $(A, B)$, weak majorization $\lambda(H^k) \prec_w \lambda(R_k(A, B))$ still holds strictly for all $k = 5, \dots, 10$.
+Consequently, Conjecture~5.5 restricted to $\PSD{n}$ or $\SPD{n}$ (as well as for general Hermitian matrices at even $k \ge 6$) remains open for $n \ge 3$, and any proof for $k \ge 5$ must look beyond the fixed-$H$-eigenprojection reduction of~\cite[Proposition~5.1]{Zhang2026}.
+
+This focused note is Paper~2 of~3 journal-ready papers separated from the archival compendium \href{https://doi.org/10.5281/zenodo.24864983}{\nolinkurl{10.5281/zenodo.24864983}} (\code{PALOMAR-2026-12-06-000007}), alongside companion papers on matrix multinomial and Schatten majorization (\href{https://github.com/syz51/matrix-multinomial-schatten-majorization}{companion~I}) and accretive matrix powers via Jordan-split NC-SOS (\href{https://github.com/syz51/accretive-matrix-powers-jordan-ncsos}{companion~III}).
+All code, Lean~4 proofs, and scripts for this note are publicly archived at \href{https://github.com/syz51/zhang-binomial-majorization-obstruction}{\nolinkurl{github.com/syz51/zhang-binomial-majorization-obstruction}} (Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24947323}{\nolinkurl{10.5281/zenodo.24947323}}).
+
+\section{Complete \texorpdfstring{$2 \times 2$}{2x2} Classification and Dimension-\texorpdfstring{$3$}{3} Indefinite Failure}\label{sec:d2}
+
+We first prove Theorem~\ref{thm:d2-classification} via simultaneous unitary reduction of $A, B \in \Herm{2}$ into their real Bloch plane, then deduce Proposition~\ref{prop:f4-separation}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:d2-classification}]
+\emph{Commuting equality (all dimensions $d \ge 1$).}
+If $AB = BA$, then $B^{k-p} A^p = A^p B^{k-p}$ for every $0 \le p \le k$, so the classical binomial theorem in the commutative subalgebra generated by $A$ and $B$ gives
+\[
+  R_k(A, B) \;=\; \frac{1}{2}\sum_{p=0}^k \binom{k}{p}\bigl(2 A^p B^{k-p}\bigr) \;=\; \sum_{p=0}^k \binom{k}{p} A^p B^{k-p} \;=\; (A + B)^k.
+\]
+
+\emph{Simultaneous Bloch-plane reduction for $A, B \in \Herm{2}$.}
+Diagonalize $A$ by a unitary $U_1$ so that $U_1^* A U_1 = \diag(c_A + \alpha, c_A - \alpha)$ with $c_A \in \R$ and $\alpha \ge 0$, and conjugate $B_1 := U_1^* B U_1$ by a diagonal phase unitary $D = \diag(1, \phi)$ ($|\phi| = 1$) so that the $(1, 2)$ entry of $D^* B_1 D$ is real and nonnegative.
+Setting $U := U_1 D$, there exist $c_A, c_B \in \R$, $\alpha, \beta \ge 0$, and $\cos\theta, \sin\theta \in \R$ with $\cos^2\theta + \sin^2\theta = 1$ such that
+\[
+  A' := U^* A U = \begin{pmatrix} c_A + \alpha & 0 \\ 0 & c_A - \alpha \end{pmatrix}, \qquad
+  B' := U^* B U = \begin{pmatrix} c_B + \beta\cos\theta & \beta\sin\theta \\ \beta\sin\theta & c_B - \beta\cos\theta \end{pmatrix}.
+\]
+Because $(A + B)^k$ and $R_k(A, B)$ are unitarily equivariant, we may compute their spectra using $(A', B')$.
+Set $c := c_A + c_B = \frac{1}{2}\tr(A + B)$, $p := \frac{1 + \cos\theta}{2} \in [0, 1]$, $q := \frac{1 - \cos\theta}{2} = 1 - p$, and $r := \sqrt{p(\alpha + \beta)^2 + q(\alpha - \beta)^2}$.
+For any function $f : \R \to \R$, define its even and odd parts centered at $c$ by
+\[
+  f_{\mathrm{e}}(c, t) := \frac{f(c + t) + f(c - t)}{2}, \qquad
+  f_{\mathrm{o}}(c, t) := \frac{f(c + t) - f(c - t)}{2}.
+\]
+Take $f(x) = x^k$. Since $H' := A' + B'$ satisfies $(H' - c I_2)^2 = r^2 I_2$ and $\tr(H' - c I_2) = 0$, induction on $k$ gives
+\[
+  (H')^k = f_{\mathrm{e}}(c, r) I_2 + \frac{f_{\mathrm{o}}(c, r)}{r}(H' - c I_2)
+\]
+(interpreted as $f_{\mathrm{e}}(c, 0) I_2$ when $r = 0$), whence
+\[
+  \tfrac{1}{2}\tr\bigl((H')^k\bigr) = f_{\mathrm{e}}(c, r), \qquad
+  \bigl((H')^k - f_{\mathrm{e}}(c, r) I_2\bigr)^2 = f_{\mathrm{o}}(c, r)^2 I_2.
+\]
+On the other hand, writing $A' = (c_A + \alpha) P_+ + (c_A - \alpha) P_-$ and $B' = (c_B + \beta) Q_+ + (c_B - \beta) Q_-$ in terms of their rank-$1$ orthogonal spectral projections $P_+ = \diag(1, 0)$, $P_- = \diag(0, 1)$, $Q_\pm = \frac{1}{2}\bigl(\begin{smallmatrix} 1 \pm \cos\theta & \pm\sin\theta \\ \pm\sin\theta & 1 \mp \cos\theta \end{smallmatrix}\bigr)$, the scalar binomial theorem collapses $R_k(A', B')$ into the four-term projection sum
+\[
+  R_k(A', B') \;=\; \frac{1}{2}\sum_{\varepsilon, \eta \in \{\pm 1\}} (c + \varepsilon\alpha + \eta\beta)^k \bigl(P_\varepsilon Q_\eta + Q_\eta P_\varepsilon\bigr).
+\]
+Direct $2 \times 2$ matrix expansion using $\cos^2\theta + \sin^2\theta = 1$ (so $\frac{1}{4}\sin^2\theta = pq$, whence the diagonal and off-diagonal parts combine via $(pU + qV)^2 + pq(U - V)^2 = pU^2 + qV^2$ with $U := f_{\mathrm{o}}(c, \alpha + \beta)$ and $V := f_{\mathrm{o}}(c, \alpha - \beta)$) yields the exact center and squared Bloch radius:
+\begin{align*}
+  \tfrac{1}{2}\tr\bigl(R_k(A', B')\bigr) &\;=\; p\,f_{\mathrm{e}}(c, \alpha + \beta) + q\,f_{\mathrm{e}}(c, \alpha - \beta), \\
+  \Bigl(R_k(A', B') - \tfrac{1}{2}\tr\bigl(R_k(A', B')\bigr) I_2\Bigr)^2 &\;=\; \bigl(p\,f_{\mathrm{o}}(c, \alpha + \beta)^2 + q\,f_{\mathrm{o}}(c, \alpha - \beta)^2\bigr) I_2.
+\end{align*}
+For any $M \in \Herm{2}$ with $\tr(M) = 2\mu$ and $(M - \mu I_2)^2 = \rho^2 I_2$ ($\rho \ge 0$), the eigenvalues are $\mu \pm \rho$, so $\lambda_1(M) = \mu + \rho$ and $\lambda_1(M) + \lambda_2(M) = 2\mu$.
+Therefore $\lambda((A+B)^k) \prec_w \lambda(R_k(A, B))$ is equivalent to the two scalar inequalities
+\begin{align}
+  f_{\mathrm{e}}(c, r) &\;\le\; p\,f_{\mathrm{e}}(c, \alpha + \beta) + q\,f_{\mathrm{e}}(c, \alpha - \beta), \label{eq:d2-trace}\\
+  f_{\mathrm{e}}(c, r) + |f_{\mathrm{o}}(c, r)| &\;\le\; p\,f_{\mathrm{e}}(c, \alpha + \beta) + q\,f_{\mathrm{e}}(c, \alpha - \beta) + \sqrt{p\,f_{\mathrm{o}}(c, \alpha + \beta)^2 + q\,f_{\mathrm{o}}(c, \alpha - \beta)^2}. \label{eq:d2-top}
+\end{align}
+
+\emph{Convexity in $u := t^2$.}
+Notice that $r^2 = p x + q y$ is a convex combination of $x := (\alpha + \beta)^2 \ge 0$ and $y := (\alpha - \beta)^2 \ge 0$.
+Expanding $(c \pm t)^k$ gives
+\[
+  f_{\mathrm{e}}(c, t) \;=\; \sum_{j=0}^{\lfloor k/2 \rfloor} \binom{k}{2j} c^{k - 2j} u^j, \qquad
+  f_{\mathrm{o}}(c, t) \;=\; t \sum_{j=0}^{\lfloor (k-1)/2 \rfloor} \binom{k}{2j+1} c^{k - 2j - 1} u^j.
+\]
+We examine the Bloch radius first.
+For even $k = 2n$, every exponent $k - 2j - 1 = 2(n - j - 1) + 1$ is odd, so factoring out $c$ gives $f_{\mathrm{o}}(c, t)^2 = c^2 u \bigl(\sum_j \binom{2n}{2j+1} c^{2(n-j-1)} u^j\bigr)^2$, whose expansion in powers of $u$ has entirely nonnegative coefficients for \emph{all} $c \in \R$.
+For odd $k = 2n + 1$ with $c \ge 0$, every coefficient $\binom{2n+1}{2j+1} c^{2n - 2j} \ge 0$, so $u \mapsto f_{\mathrm{o}}(c, \sqrt{u})^2$ again has entirely nonnegative coefficients in $u$.
+Since $u \mapsto u^m$ is convex on $[0, \infty)$ for every $m \ge 0$, Jensen's inequality gives
+\[
+  f_{\mathrm{o}}(c, r)^2 \;\le\; p\,f_{\mathrm{o}}(c, \alpha + \beta)^2 + q\,f_{\mathrm{o}}(c, \alpha - \beta)^2,
+\]
+and taking square roots yields $|f_{\mathrm{o}}(c, r)| \le \sqrt{p\,f_{\mathrm{o}}(c, \alpha + \beta)^2 + q\,f_{\mathrm{o}}(c, \alpha - \beta)^2}$.
+
+Now examine the half-trace $f_{\mathrm{e}}(c, \sqrt{u})$:
+\begin{itemize}
+  \item \emph{Proof of~\textup{(i)} ($k = 2n$ even):} Every exponent $2n - 2j$ is even, so $\binom{2n}{2j} c^{2n - 2j} \ge 0$ for all $c \in \R$. Convexity of $u^j$ gives~\eqref{eq:d2-trace}, and adding the Bloch-radius bound gives~\eqref{eq:d2-top}.
+  \item \emph{Proof of~\textup{(ii)} ($k = 2n + 1$ odd):}
+  Whenever $\tr(A + B) = 2c \ge 0$ (for \emph{any} $n \ge 0$, including $k = 1, 3$, and regardless of commutativity), every coefficient $\binom{2n+1}{2j} c^{2n + 1 - 2j}$ is nonnegative, so convexity gives both~\eqref{eq:d2-trace} and~\eqref{eq:d2-top} (and in particular Conjecture~5.5 holds for all $A, B \in \PSD{2}$ and every $k \ge 0$).
+  Now assume $AB \neq BA$ and $n \ge 2$ ($k = 2n + 1 \ge 5$).
+  Because $AB \neq BA$ implies $A' B' \neq B' A'$ and $[A', B']_{12} = 2\alpha\beta\sin\theta$, we have $\alpha > 0$, $\beta > 0$, and $\sin\theta \neq 0$, hence $p, q > 0$ and $x - y = 4\alpha\beta > 0$ (so $x \neq y$).
+  If $\tr(A + B) = 2c < 0$, then every odd power $c^{2n + 1 - 2j}$ is strictly negative, so every summand $j \ge 0$ satisfies $\binom{2n+1}{2j} c^{2n+1-2j}(p x^j + q y^j) \le \binom{2n+1}{2j} c^{2n+1-2j}(p x + q y)^j$.
+  Because $2n + 1 \ge 5$, the $j = 2$ term is present with $\binom{2n+1}{4} c^{2n-3} < 0$, and strict convexity of $u \mapsto u^2$ on distinct points $x \neq y$ with $p, q > 0$ gives $(px + qy)^2 < px^2 + qy^2$.
+  Summing over $j$ forces $p f_{\mathrm{e}}(c, \alpha + \beta) + q f_{\mathrm{e}}(c, \alpha - \beta) < f_{\mathrm{e}}(c, r)$, violating~\eqref{eq:d2-trace} strictly and hence refuting weak majorization strictly in trace.
+  \item \emph{Proof of~\textup{(iii)} ($d = 3$ positive-trace failure):}
+  Write $A = \diag(4) \oplus A_2$ and $B = \diag(0) \oplus B_2$ with $A_2 := \diag(0, -2) = -I_2 + \sigma_z$ and $B_2 := \sigma_x$.
+  Clearly $A, B \in \Herm{3}$ with $\tr(A + B) = 4 + 0 - 2 = 2 > 0$.
+  Block-diagonality commutes with matrix powers and $R_k$, and on the $1 \times 1$ block $(4, 0)$ we have $R_k(4, 0) = 4^k = (4 + 0)^k$ for all $k \ge 0$.
+  Hence for every $k \ge 0$,
+  \[
+    \tr\bigl(R_k(A, B) - (A + B)^k\bigr) \;=\; \tr\bigl(R_k(A_2, B_2) - (A_2 + B_2)^k\bigr).
+  \]
+  Since $A_2, B_2 \in \Herm{2}$ are noncommuting with $c = \frac{1}{2}\tr(A_2 + B_2) = -1 < 0$ ($\alpha = \beta = 1$, $p = q = \frac{1}{2}$, $r = \sqrt{2}$), the strict trace failure proved in~\textup{(ii)} yields $\tr(R_{2n+1}(A, B)) < \tr((A + B)^{2n+1})$ for every $n \ge 2$.
+  At $k = 5$, $f_{\mathrm{e}}(-1, t) = -1 - 10 t^2 - 5 t^4$, so
+  \[
+    \tr\bigl(R_5(A, B) - (A + B)^5\bigr) \;=\; 2\Bigl(\tfrac{1}{2}f_{\mathrm{e}}(-1, 2) + \tfrac{1}{2}f_{\mathrm{e}}(-1, 0) - f_{\mathrm{e}}(-1, \sqrt{2})\Bigr) \;=\; -122 - (-82) \;=\; -40. \qedhere
+  \]
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Attribution and empirical dimension-$3$ failure rate]\label{rem:km-and-gue}
+Kumar and Meka~\cite[p.~1 and Footnote~2]{KumarMeka2026} already observed that odd $k \ge 5$ fails for general non-PSD $2 \times 2$ Hermitian pairs via the negative semidefinite pair $A = -\diag(1, 0)$ and $B = -\bigl(\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\bigr)$, which has $\tr(A + B) = -3 < 0$ and $\tr(R_5) = -138 < -123 = \tr(H^5)$.
+Theorem~\ref{thm:d2-classification}\textup{(ii)} sharpens this to the exact necessary and sufficient threshold $\tr(A + B) \ge 0$ for noncommuting $2 \times 2$ pairs and upgrades trace dominance to weak majorization.
+Beyond the explicit block example of Theorem~\ref{thm:d2-classification}\textup{(iii)}, failure for positive-trace indefinite matrices in dimension~$3$ occurs with substantial positive probability (and is not a block-diagonal artifact): across $20{,}000$ independent $3 \times 3$ complex Gaussian Unitary Ensemble (GUE) pairs conditioned on $\tr(A + B) \ge 0$ (verified in \code{scripts/verify\_flint.py}), weak majorization fails on $3{,}634$ pairs ($18.17\%$) at $k = 5$ and $3{,}097$ pairs ($15.485\%$) at $k = 7$.
+\end{remark}
+
+\begin{proof}[Proof of Proposition~\ref{prop:f4-separation}]
+Let $A = \sigma_z$, $B = \sigma_x$, and $H = \sigma_z + \sigma_x$.
+Using $\sigma_z^2 = \sigma_x^2 = I_2$ and the anticommutation relation $\sigma_z \sigma_x + \sigma_x \sigma_z = 0$, we obtain $H^2 = 2 I_2$, $H^3 = 2H$, and $H^4 = 4 I_2$.
+Similarly, expanding $R_k(\sigma_z, \sigma_x)$ yields $R_1(\sigma_z, \sigma_x) = H$, $R_3(\sigma_z, \sigma_x) = \frac{1}{2}\bigl(2\sigma_x^3 + 3(\sigma_z \sigma_x^2 + \sigma_x^2 \sigma_z) + 3(\sigma_z^2 \sigma_x + \sigma_x \sigma_z^2) + 2\sigma_z^3\bigr) = 4 H$, and $R_4(\sigma_z, \sigma_x) = 8 I_2$ (the odd binomial terms $p = 1, 3$ vanish by anticommutation, while $p = 0, 2, 4$ contribute $(1 + 6 + 1) I_2 = 8 I_2$).
+Substituting into $f(x) = x^3 - 10 x + \frac{1}{100} x^4$ gives
+\[
+  f(H) \;=\; \frac{1}{25} I_2 - 8 H, \qquad
+  R_f(\sigma_z, \sigma_x) \;=\; \frac{2}{25} I_2 - 6 H.
+\]
+Since $H$ is traceless with $H^2 = 2 I_2$, its eigenvalues are $\pm\sqrt{2}$.
+Consequently, $\tr(f(H)) = \frac{2}{25} < \frac{4}{25} = \tr(R_f(\sigma_z, \sigma_x))$, whereas
+\[
+  \lambda_1\bigl(R_f(\sigma_z, \sigma_x)\bigr) = \frac{2}{25} + 6\sqrt{2} \approx 8.565281
+  \;<\; 11.353708 \approx \frac{1}{25} + 8\sqrt{2} = \lambda_1\bigl(f(H)\bigr),
+\]
+because $2\sqrt{2} > 2 > \frac{1}{25}$.
+We note that shifting $A' := 2I_2 + \sigma_z \in \SPD{2}$ and $B' := 2I_2 + \sigma_x \in \SPD{2}$ with $g(x) := f(x - 4)$ (still satisfying $g^{(4)} = \frac{6}{25} > 0$) preserves $g(A' + B') = f(H)$ and $R_g(A', B') = R_f(\sigma_z, \sigma_x)$ identically, so the separation holds even on $\SPD{2}$.
+\end{proof}
+
+\section{A \texorpdfstring{$3 \times 3$}{3x3} Positive Definite Obstruction to Zhang's Decomposition Template}\label{sec:obstruction}
+
+We now turn to Zhang's higher-degree proof strategy~\cite[Section~5]{Zhang2026}.
+We first isolate the top-eigenspace projection case of Zhang's Lemma~2.3 in basis-free form (applied in Theorem~\ref{thm:spd-obstruction} to the rank-$1$ projection $E_1$, and formalized directly in Lean~4 for completeness).
+
+\begin{lemma}[Top-Eigenspace Double-Commutator Positivity; cf.~\cite{Zhang2026}, Lemma~2.3]\label{lem:zhang23}
+Let $F, X, E \in \Herm{n}$ and $\lambda \in \R$ satisfy $E^2 = E$, $FE = \lambda E$, and $\lambda I - F \succeq 0$. Then
+\[
+  \RePart\tr\!\left(E\,[X, [X, F]]\right) \;\ge\; 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Taking adjoints of $FE = \lambda E$ gives $EF = \lambda E$. Expanding $[X, [X, F]] = X^2 F - 2 XFX + F X^2$ and using cyclicity of trace together with $E^2 = E$ yields
+\[
+  \tr\!\left(E[X, [X, F]]\right) \;=\; 2\lambda\,\tr(E X^2 E) - 2\,\tr(E X F X E) \;=\; 2\,\tr\!\left((XE)^* (\lambda I - F)(XE)\right) \;\ge\; 0,
+\]
+because $\lambda I - F \succeq 0$ implies $(XE)^*(\lambda I - F)(XE) \succeq 0$.
+\end{proof}
+
+How do we find a strictly positive definite pair $(A, B)$ where $\tr(E_1 D_5)$ and $\tr(E_1 D_6)$ turn negative?
+The mechanism is purely algebraic and originates from a degenerate top eigenspace of $H = A + B$: if $H = \diag(h_1, h_1, h_3)$ has a repeated largest eigenvalue $h_1 > h_3$ and $A$ is real symmetric tridiagonal, then $(D_5)_{11}$ and $(D_6)_{11}$ collapse into single factored monomials that are strictly negative regardless of the diagonal entries of $A$.
+Perturbing $h_2 = h_1$ slightly downward then makes the spectrum of $H$ simple while keeping $A, B \in \SPD{3}$ and keeping $(D_5)_{11}, (D_6)_{11} < 0$.
+Note that while the witness parameters below were selected by evaluating this perturbation family, the proof of Theorem~\ref{thm:spd-obstruction} is purely algebraic and depends in no way on how the parameters were found.
+
+\begin{lemma}[Tridiagonal Degenerate-Top Mechanism]\label{lem:tridiagonal-mechanism}
+For any $h_1, h_3, a_{11}, a_{22}, a_{33}, a, b \in \R$, let
+\[
+  H := \diag(h_1, h_1, h_3), \qquad
+  A := \begin{pmatrix} a_{11} & a & 0 \\ a & a_{22} & b \\ 0 & b & a_{33} \end{pmatrix}, \qquad
+  B := H - A.
+\]
+Then the $(1, 1)$ entries of $D_5 := R_5(A, B) - H^5$ and $D_6 := R_6(A, B) - H^6$ satisfy
+\[
+  (D_5)_{11} \;=\; -6 a^2 b^2 (h_1 - h_3), \qquad
+  (D_6)_{11} \;=\; -2 a^2 b^2 (h_1 - h_3)(13 h_1 + 5 h_3).
+\]
+In particular, whenever $a, b \neq 0$ and $h_1 > h_3 \ge 0$, both $(D_5)_{11}$ and $(D_6)_{11}$ are strictly negative, independently of the diagonal entries $a_{11}, a_{22}, a_{33}$.
+\end{lemma}
+
+\begin{proof}
+Shift both matrices by $\frac{h_1}{2} I$, setting $A_0 := A - \frac{h_1}{2} I$, $B_0 := B - \frac{h_1}{2} I$, $H_0 := A_0 + B_0 = \delta E_{33}$ with $\delta := h_3 - h_1$, and $X := A - B = A_0 - B_0$.
+Because $I$ commutes with $A_0$ and $B_0$, matching $t^k/k!$ coefficients in $e^{(A_0 + \frac{h_1}{2}I)t} e^{(B_0 + \frac{h_1}{2}I)t} = e^{h_1 t} e^{A_0 t} e^{B_0 t}$ (and taking Hermitian parts) yields exact shift covariance $D_k(A, B) = \sum_{j=0}^k \binom{k}{j} h_1^{k-j} D_j(A_0, B_0)$, where $D_j(A_0, B_0) := R_j(A_0, B_0) - H_0^j$.
+Now $A_0 = \frac{1}{2}(H_0 + X)$ and $B_0 = \frac{1}{2}(H_0 - X)$, where $X$ is tridiagonal with $X_{12} = X_{21} = 2a$, $X_{23} = X_{32} = 2b$, and $X_{13} = X_{31} = 0$.
+In any word in $H_0$ and $X$ contributing to entry $(1, 1)$, the pure-$X$ terms cancel identically in $R_j(A_0, B_0) - H_0^j$ because $R_j(\frac{1}{2} X, -\frac{1}{2} X) = 0$ for $j \ge 1$.
+Any remaining word contains at least one factor of $H_0 = \delta E_{33}$, so its $(1, 1)$ entry is a sum over walks on the path $1 \leftrightarrow 2 \leftrightarrow 3$ that start and end at~$1$ and visit~$3$; this requires at least four off-diagonal steps of~$X$, forcing total length $j \ge 5$ and hence $(D_j(A_0, B_0))_{11} = 0$ for all $0 \le j \le 4$.
+
+At $j = 5$, the unique surviving word is $X^2 H_0 X^2$, whose $(1, 1)$ entry is $X_{12} X_{23} \delta X_{32} X_{21} = 16 a^2 b^2 \delta$.
+In $R_5(A_0, B_0) = 2^{-6} \sum_{p=0}^5 \binom{5}{p}\bigl((H_0+X)^p(H_0-X)^{5-p} + (H_0-X)^{5-p}(H_0+X)^p\bigr)$, the word $X^2 H_0 X^2$ appears with sign $+1, -1, +1, +1, -1, +1$ for $p = 0, 1, 2, 3, 4, 5$, giving coefficient $\frac{1 - 5 + 10 + 10 - 5 + 1}{32} = \frac{3}{8}$ and hence
+\[
+  (D_5(A, B))_{11} \;=\; (D_5(A_0, B_0))_{11} \;=\; \frac{3}{8}\cdot 16 a^2 b^2 \delta \;=\; -6 a^2 b^2 (h_1 - h_3).
+\]
+At $j = 6$, swapping $A_0 \leftrightarrow B_0$ (i.e.\ $X \mapsto -X$) leaves $R_6(A_0, B_0)$ invariant, so every word with an odd number of $X$ factors (including all words with one $H_0$ and five $X$'s) vanishes identically.
+Thus only $X^2 H_0^2 X^2$ survives at $(1, 1)$, with entry $16 a^2 b^2 \delta^2$ and signs $+1, -1, +1, +1, +1, -1, +1$ for $p = 0, \dots, 6$, yielding coefficient $\frac{1 - 6 + 15 + 20 + 15 - 6 + 1}{64} = \frac{5}{8}$ and $(D_6(A_0, B_0))_{11} = 10 a^2 b^2 \delta^2$.
+By shift covariance,
+\begin{align*}
+  (D_6(A, B))_{11}
+  &\;=\; 6 h_1 (D_5(A_0, B_0))_{11} + (D_6(A_0, B_0))_{11} \\
+  &\;=\; -36 h_1 a^2 b^2 (h_1 - h_3) + 10 a^2 b^2 (h_1 - h_3)^2
+  \;=\; -2 a^2 b^2 (h_1 - h_3)(13 h_1 + 5 h_3). \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spd-obstruction}]
+Take $h_1 = 6$, $h_3 = 2$, $a_{11} = a_{22} = 3$, $a_{33} = 1$, $a = b = 1$ in Lemma~\ref{lem:tridiagonal-mechanism} (which gives $(D_5)_{11} = -24$ and $(D_6)_{11} = -704$) and perturb $B_{22}$ from $3$ down to $\frac{149}{50}$ so that $H = A + B = \diag(6, \frac{299}{50}, 2)$.
+
+\emph{Part~\textup{(i)}.}
+Both $A$ and $B$ are real symmetric, and completing the square on their quadratic forms for arbitrary $v = (v_1, v_2, v_3)^\top \in \C^3$ gives
+\begin{align*}
+  v^* A v &\;=\; 3\left|v_1 + \frac{v_2}{3}\right|^2 + \frac{8}{3}\left|v_2 + \frac{3 v_3}{8}\right|^2 + \frac{5}{8}|v_3|^2, \\
+  v^* B v &\;=\; 3\left|v_1 - \frac{v_2}{3}\right|^2 + \frac{397}{150}\left|v_2 - \frac{150 v_3}{397}\right|^2 + \frac{247}{397}|v_3|^2.
+\end{align*}
+Since all three pivots are strictly positive ($3, \frac{8}{3}, \frac{5}{8} > 0$ for $A$ and $3, \frac{397}{150}, \frac{247}{397} > 0$ for $B$), $v^* A v > 0$ and $v^* B v > 0$ for every nonzero $v \in \C^3$, so $A, B \in \SPD{3}$.
+Clearly $H = A + B = \diag(6, \frac{299}{50}, 2)$ has distinct positive eigenvalues $6 > \frac{299}{50} > 2 > 0$, so for every $k \ge 1$ the top eigenvalue of $H^k$ is $6^k$ with multiplicity~$1$ and unique orthogonal spectral projection $E_1 = E_{11} = e_1 e_1^*$.
+
+\emph{Part~\textup{(ii)}.}
+For any $M \in \Mat{3}$, $\tr(E_1 M) = M_{11}$ (in particular $\tr(E_1 D_k) \in \R$ because $E_1, D_k \in \Herm{3}$). Direct exact rational arithmetic on the $3 \times 3$ tridiagonal powers $A^p B^{k-p}$ yields
+\[
+  \RePart\tr(E_1 D_5) \;=\; (R_5(A, B))_{11} - 6^5 \;=\; -\frac{145562}{15625} \approx -9.315968 < 0,
+\]
+and
+\[
+  \RePart\tr(E_1 D_6) \;=\; (R_6(A, B))_{11} - 6^6 \;=\; -\frac{649928561}{1250000} \approx -519.942849 < 0.
+\]
+Since $E_{5,1} = E_{6,1} = E_1$ is the unique rank-$1$ top spectral projection of $H^5$ and $H^6$, this directly violates the hypothesis $\tr(E_{k,r} D_k) \ge 0$ of Zhang~\cite[Proposition~5.1]{Zhang2026} at $r = 1$.
+
+\emph{Part~\textup{(iii)}.}
+Consider any matrix of the form $M = \sum_{j=1}^m c_j [X, [X, F_j]] + \sum_{q=1}^\ell W_q^* W_q$ with $c_j \ge 0$, $W_q \in \Mat{3}$, and diagonal real matrices $F_j = \diag(d_{j,1}, d_{j,2}, d_{j,3})$ satisfying $d_{j,1} \ge d_{j,2}$ and $d_{j,1} \ge d_{j,3}$.
+For each $j$, $F_j \in \Herm{3}$, $F_j E_1 = d_{j,1} E_1$, and $d_{j,1} I - F_j = \diag(0, d_{j,1} - d_{j,2}, d_{j,1} - d_{j,3}) \succeq 0$.
+Hence Lemma~\ref{lem:zhang23} gives $\RePart\tr(E_1 [X, [X, F_j]]) \ge 0$.
+For each $q$, cyclicity and $E_1^2 = E_1 = E_1^*$ give $\RePart\tr(E_1 W_q^* W_q) = \RePart\tr((W_q E_1)^*(W_q E_1)) \ge 0$.
+Therefore $\RePart\tr(E_1 M) \ge 0$.
+
+Now observe:
+\begin{itemize}
+  \item For any nondecreasing $f_j : \R \to \R$, since $6 > \frac{299}{50} > 2$, the matrix $F_j = f_j(H) = \diag(f_j(6), f_j(\frac{299}{50}), f_j(2))$ satisfies $d_{j,1} \ge d_{j,2} \ge d_{j,3}$.
+  \item For Zhang's even-$k$ hypothesis ($k = 6$), $F_j = f_j(H^2) = \diag(f_j(36), f_j((\frac{299}{50})^2), f_j(4))$ with $f_j : [0, \infty) \to \R$ nondecreasing; because $H \succ 0$ has positive eigenvalues, $36 > (\frac{299}{50})^2 > 4 \ge 0$ (so every nondecreasing function of $H^2$ is also a nondecreasing function of $H$ on the spectrum of $H$), and again $d_{j,1} \ge d_{j,2} \ge d_{j,3}$.
+\end{itemize}
+In every case $\RePart\tr(E_1 M) \ge 0$, contradicting $\RePart\tr(E_1 D_5) < 0$ and $\RePart\tr(E_1 D_6) < 0$ from Part~\textup{(ii)}.
+Hence neither $D_5$ nor $D_6$ can equal $M$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Top-$H$-eigenprojection trace $\tr(E_1 D_k)$ ($E_1 = E_{11}$, $D_k = R_k(A,B) - H^k$) versus minimum Ky Fan weak-majorization partial-sum margin $\Delta_k := \min_{1 \le r \le 3}\sum_{j=1}^r(\lambda_j(R_k) - \lambda_j(H^k))$ on the $3 \times 3$ SPD witness $(A, B)$ of Theorem~\ref{thm:spd-obstruction} for $k = 3, \dots, 10$. Degrees $k = 5, 6$ are formally certified in Lean~4; all rows $k = 3, \dots, 10$ are verified in exact SymPy and $60$-digit FLINT/Arb (\code{scripts/verify\_flint.py}).}
+\label{tab:spd-k3-10}
+\vspace{-0.4em}
+\footnotesize
+\begin{tabular}{@{}crrl@{}}
+\toprule
+$k$ & $\tr(E_1 D_k)$ (decimal) & $\Delta_k$ (60-digit FLINT) & Status on $(A, B) \in \SPD{3}$ \\
+\midrule
+$3$  & $+0.040000$         & $0$ (exact trace eq.) & Prop.~5.1 holds; $\lambda(H^3) \prec_w \lambda(R_3)$ \\
+$4$  & $+0.958800$         & $+31.681600$          & Prop.~5.1 holds; $\lambda(H^4) \prec_w \lambda(R_4)$ strictly \\
+$5$  & $-9.315968$         & $+632.055920$         & Prop.~5.1 \& eq.~(5.1) \textbf{fail}; strict $\prec_w$ \\
+$6$  & $-519.942849$       & $+7{,}974.227363$     & Prop.~5.1 \& eq.~(5.1) \textbf{fail}; strict $\prec_w$ \\
+$7$  & $-10{,}402.681634$  & $+81{,}839.36400$     & Prop.~5.1 \& eq.~(5.1) fail; strict $\prec_w$ \\
+$8$  & $-151{,}733.0680$   & $+748{,}240.6659$     & Prop.~5.1 \& eq.~(5.1) fail; strict $\prec_w$ \\
+$9$  & $-1{,}872{,}527.59$ & $+6{,}367{,}440.98$   & Prop.~5.1 \& eq.~(5.1) fail; strict $\prec_w$ \\
+$10$ & $-20{,}819{,}841.4$ & $+51{,}692{,}192.3$   & Prop.~5.1 \& eq.~(5.1) fail; strict $\prec_w$ \\
+\bottomrule
+\end{tabular}
+\vspace{-0.4em}
+\end{table}
+
+\begin{remark}[Behavior through $k = 10$ and open status of Conjecture~5.5 on $\SPD{n}$]\label{rem:k10-open}
+Table~\ref{tab:spd-k3-10} summarizes $\tr(E_1 D_k)$ and the minimum weak-majorization partial-sum margin $\Delta_k := \min_{1 \le r \le 3}\sum_{j=1}^r (\lambda_j(R_k) - \lambda_j(H^k))$ on the exact $3 \times 3$ SPD witness of Theorem~\ref{thm:spd-obstruction} for $k = 3, \dots, 10$.
+At $k = 3$ and $k = 4$, $\tr(E_1 D_3) = \frac{1}{25} > 0$ and $\tr(E_1 D_4) = \frac{2397}{2500} > 0$, consistent with Zhang's cubic and quartic theorems~\cite{Zhang2026}.
+Beginning at $k = 5$ and persisting through $k = 10$, $\tr(E_1 D_k)$ is strictly negative---obstructing the fixed-$H$-eigenprojection Ky Fan reduction~\cite[Proposition~5.1]{Zhang2026} and ruling out~\eqref{eq:zhang-51} (answering~\cite[Remark~5.6]{Zhang2026} in the negative).
+Yet $\Delta_k > 0$ holds strictly for every $k \in \{5, 6, 7, 8, 9, 10\}$ because the top eigenvector of $R_k(A, B)$ rotates away from $e_1$ so that $\lambda_1(R_k) > \tr(E_1 R_k)$ by a wide margin.
+Thus Theorem~\ref{thm:spd-obstruction} does \emph{not} refute Conjecture~5.5 on $\SPD{n}$: whether $\lambda(H^k) \prec_w \lambda(R_k(A, B))$ holds for all $A, B \in \PSD{n}$ and $k \ge 5$ (and for all $A, B \in \Herm{n}$ at even $k \ge 6$) when $n \ge 3$ remains open.
+\end{remark}
+
+\section{Formal Verification Architecture and Numerical Cross-Checks}\label{sec:verification}
+
+Every numbered theorem, proposition, and lemma in Sections~\ref{sec:intro}--\ref{sec:obstruction} (Theorems~\ref{thm:d2-classification} and~\ref{thm:spd-obstruction}, Proposition~\ref{prop:f4-separation}, and Lemmas~\ref{lem:zhang23} and~\ref{lem:tridiagonal-mechanism}) is formally verified end-to-end in Lean~4 (\code{leanprover/lean4:v4.36.0}, pinned Mathlib \code{v4.36.0}) with \code{autoImplicit = false}, zero \code{sorry}, zero custom axioms, and standard Lean axioms \code{[propext, Classical.choice, Quot.sound]} only.
+The complete repository is publicly archived at \href{https://github.com/syz51/zhang-binomial-majorization-obstruction}{\nolinkurl{github.com/syz51/zhang-binomial-majorization-obstruction}} under Zenodo Concept DOI \href{https://doi.org/10.5281/zenodo.24947323}{\nolinkurl{10.5281/zenodo.24947323}}.
+
+All $9$ comparator-checked specification theorems in \code{lean/Statement.lean} are matched against the zero-\code{sorry} proof exports in \code{lean/Solution.lean} (importing {\small\nolinkurl{lean/ZhangMajorization/ZhangConj55.lean}} and {\small\nolinkurl{lean/ZhangMajorization/ZhangProp51Obstruction.lean}}) via \code{lean/comparator.json}, alongside a wrapper-free raw-Mathlib showcase \code{lean/Headline.lean} stating the two flagship results directly in Mathlib primitives without custom definitions from \code{lean/ZhangMajorization/Defs.lean}.
+Verification runs in clean, unmodified upstream CI across \textbf{five independent Lean kernels in three languages}:
+(1) the official C++ Lean kernel inside \code{bwrap}-sandboxed \code{lake comparator}, \code{lake build --wfail}, \code{leanchecker}, and \code{leanchecker-paranoid};
+(2) the Rust kernel \code{nanoda\_bin} (\code{ammkrn/nanoda\_lib}) inside sandboxed \code{lake comparator};
+(3) the Aeneas-verified Rust checker \code{con-ron --verified} on SHA-256-verified NDJSON proof exports;
+(4) the formally verified Lean checker \code{con-leche --verified} on the same exports; and
+(5) Mario Carneiro's pure-Lean kernel \code{lean4lean --fresh} replaying the full transitive closure of \code{Solution} and \code{Headline}.
+A complete 1-to-1 map from printed theorem numbers to Lean declarations appears in \code{lean/INDEX.md}, and all representational conventions (zero-indexed \code{Fin d} coordinates and contextual numerical evaluations, with zero avoidable statement weakenings, \code{Bucket B = 0}) are logged in \code{lean/DEPARTURES.md}.
+
+Independently, \code{scripts/verify\_flint.py} cross-checks every exact rational identity and witness in Theorems~\ref{thm:d2-classification} and~\ref{thm:spd-obstruction}, Proposition~\ref{prop:f4-separation}, and Lemma~\ref{lem:tridiagonal-mechanism}, all eight rows of Table~\ref{tab:spd-k3-10} ($k = 3, \dots, 10$) to $60$-digit FLINT/Arb ball precision, the Kumar--Meka Footnote~2 check, and the $20{,}000$-sample $3 \times 3$ complex GUE empirical benchmark of Remark~\ref{rem:km-and-gue}.
+
+\section*{Acknowledgments and Transparency Disclosure}
+
+The author conceived the overarching research program, designed and engineered the automated research, formal-audit, and multi-kernel verification workflow, chose the research direction and publication scope, directed the AI agents, and takes responsibility for the release and its formal-verification pipeline.
+Large-language-model agents (Gemini~4 Neon via Antigravity) carried out the mathematical derivations, literature and primary-source checks, Lean~4 formalization, Python/FLINT verification scripts, LaTeX manuscript drafting, and isolated adversarial referee audits.
+The author did not independently hand-verify every mathematical proof step on paper; instead, mathematical soundness rests on end-to-end machine checking of every numbered result directly from standard Mathlib definitions across the five independent Lean~4 kernels listed in Section~\ref{sec:verification} (modulo the representational conventions logged in \code{lean/DEPARTURES.md}), whose exact theorem statements can be audited directly in the companion Lean~4 specification files (\code{lean/ZhangMajorization/Defs.lean}, \code{lean/Statement.lean}, and \code{lean/Headline.lean}).
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}

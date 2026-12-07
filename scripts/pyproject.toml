@@ -1,0 +1,10 @@
+[project]
+name = "zhang-binomial-majorization-obstruction-cert"
+version = "1.0.0"
+description = "Independent 60-digit FLINT/Arb and exact SymPy verification suite for Higher-Order Binomial Majorization: Complete 2x2 Classification and a 3x3 Positive Definite Obstruction to Zhang's Decomposition Template"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "python-flint>=0.7",
+    "sympy>=1.13",
+]

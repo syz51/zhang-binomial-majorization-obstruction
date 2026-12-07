@@ -1,0 +1,24 @@
+{
+  "title": "Higher-Order Binomial Majorization: Complete 2×2 Classification and a 3×3 Positive Definite Obstruction to Zhang's Decomposition Template",
+  "version": "v1.0.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Sun, Yizhe",
+      "orcid": "0009-0005-6505-5461"
+    }
+  ],
+  "keywords": [
+    "matrix analysis",
+    "weak majorization",
+    "Ky Fan inequality",
+    "noncommutative binomial theorem",
+    "Zhang majorization conjecture",
+    "positive definite matrices",
+    "Lean 4",
+    "formal verification"
+  ],
+  "description": "Building on Teng Zhang's weak majorization inequalities for the cubic and quartic coefficients of exp((A + B)t) versus exp(At) exp(Bt) (Linear Algebra Appl. 755, 2027, 42–57) and the noncommutative binomial trace theorem of Kumar and Meka (2026), we settle Zhang's Conjecture 5.5 for 2 × 2 Hermitian matrices and identify a structural obstruction to Zhang's higher-degree proof mechanism in dimension 3. First, for all 2 × 2 Hermitian matrices A and B, weak majorization λ((A + B)^(2n)) ≺_w λ(R_(2n)(A, B)) holds unconditionally for every integer n ≥ 0, with equality for commuting pairs at every degree k ≥ 0; for noncommuting pairs and every odd degree 2n + 1 ≥ 5, weak majorization holds if and only if tr(A + B) ≥ 0. We show that the single-trace criterion tr(A + B) ≥ 0 does not extend to dimension 3 via an explicit 3 × 3 Hermitian pair with tr(A + B) = 2 whose trace strictly fails for every odd degree 2n + 1 ≥ 5, and we separate Kumar–Meka's fourth-derivative-positive trace dominance from weak majorization on 2 × 2 Pauli matrices. Second, we construct an explicit 3 × 3 strictly positive definite pair A, B ≻ 0 with simple-spectrum sum H = A + B = diag(6, 299/50, 2) and top spectral projection E_1 for which tr(E_1 (R_5 − H^5)) = −145562/15625 and tr(E_1 (R_6 − H^6)) = −649928561/1250000 are both strictly negative. This directly obstructs Zhang's fixed-H-eigenprojection Ky Fan reduction (Proposition 5.1) and proves that neither R_5 − H^5 nor R_6 − H^6 admits a double-commutator-plus-sum-of-squares decomposition of Zhang's Theorem 5.3 eq. (5.1) template, answering Zhang's Remark 5.6 in the negative while preserving strict weak majorization through k = 10 so that Conjecture 5.5 on strictly positive definite matrices remains open. Every numbered theorem, proposition, and lemma is formally verified end-to-end in Lean 4 directly from Mathlib across five independent kernels in three languages, accompanied by a 60-digit FLINT/Arb and exact SymPy verification suite."
+}

@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Lean 4 formalization, or verification suite, please cite it as below."
+type: software
+title: "Higher-Order Binomial Majorization: Complete 2×2 Classification and a 3×3 Positive Definite Obstruction to Zhang's Decomposition Template"
+authors:
+  - family-names: Sun
+    given-names: Yizhe
+    orcid: "https://orcid.org/0009-0005-6505-5461"
+    email: syzroy@gmail.com
+version: "1.0.0"
+date-released: "2026-12-08"
+doi: "10.5281/zenodo.24947323"
+url: "https://github.com/syz51/zhang-binomial-majorization-obstruction"
+repository-code: "https://github.com/syz51/zhang-binomial-majorization-obstruction"
+license: MIT
+keywords:
+  - matrix analysis
+  - weak majorization
+  - Ky Fan inequality
+  - noncommutative binomial theorem
+  - Zhang majorization conjecture
+  - positive definite matrices
+  - Lean 4
+  - formal verification
+abstract: >-
+  Building on Teng Zhang's weak majorization inequalities for the cubic and quartic
+  coefficients of exp((A + B)t) versus exp(At) exp(Bt) (Linear Algebra Appl. 755, 2027, 42–57)
+  and the noncommutative binomial trace theorem of Kumar and Meka (2026), we settle Zhang's
+  Conjecture 5.5 for 2 × 2 Hermitian matrices and identify a structural obstruction to Zhang's
+  higher-degree proof mechanism in dimension 3. For 2 × 2 Hermitian matrices, weak majorization
+  holds unconditionally for every even degree 2n (with equality for commuting pairs at every
+  degree k ≥ 0), and for noncommuting pairs at odd degree 2n + 1 ≥ 5 if and only if
+  tr(A + B) ≥ 0; we show that tr(A + B) ≥ 0 does not extend to dimension 3 and separate
+  fourth-derivative-positive trace dominance from weak majorization on Pauli matrices. We then
+  construct an explicit 3 × 3 strictly positive definite pair with simple-spectrum sum
+  H = A + B = diag(6, 299/50, 2) that directly obstructs Zhang's fixed-H-eigenprojection Ky Fan
+  reduction (Proposition 5.1) and rules out his double-commutator-plus-sum-of-squares template
+  (Theorem 5.3, eq. 5.1) at k = 5, 6 while preserving strict weak majorization through k = 10.
+  Every numbered result is formally verified in Lean 4 directly from Mathlib across five
+  independent kernels in three languages.
