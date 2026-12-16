@@ -27,10 +27,10 @@ namespace ZhangMajorization
 
 section ZhangProp51AndThm53Obstruction
 
-/-- **Lemma 5 (Zhang Lemma 2.3, Top-Eigenprojection Form, All `n`):**
+/-- **Table B / Proposition 5 (Known; Zhang 2027, Lemma 2.3; formalized for completeness):**
 For any Hermitian `F, X : Matrix n n ℂ`, top eigenvalue `lam : ℝ` with `(lam • 1 - F).PosSemidef`,
 and orthogonal projection `E` (`Eᴴ = E`, `E² = E`, `F * E = lam • E`):
-`0 ≤ Re tr(E [X, [X, F]])`. -/
+`0 ≤ Re tr(E [X, [X, F]])` (excluded from `Statement.lean` and `comparator.json`). -/
 theorem zhang_lemma23_top_proj_nonneg {n : Type u} [Fintype n] [DecidableEq n]
     {F X E : Matrix n n ℂ} (hF : F.IsHermitian) (hX : X.IsHermitian)
     (hE : E.IsHermitian) (hE2 : E * E = E) {lam : ℝ}
@@ -202,7 +202,7 @@ private lemma top_proj_decomp_nonneg {X : Matrix (Fin 3) (Fin 3) ℂ} (hXh : X.I
     rw [htr]
     exact frobSq_nonneg (W q * E1)
 
-/-- **Theorem 3 (`3 × 3` SPD Obstruction to Zhang Prop. 5.1 & Thm. 5.3 eq. (5.1) at `k = 5, 6`):**
+/-- **Theorem 2 (`3 × 3` SPD Obstruction to Zhang Prop. 5.1 & Thm. 5.3 eq. (5.1) at `k = 5, 6`):**
 For `A = !![3, 1, 0; 1, 3, 1; 0, 1, 1]` and `B = !![3, -1, 0; -1, 149/50, -1; 0, -1, 1]` in
 `Matrix (Fin 3) (Fin 3) ℂ`:
 1. `A.PosDef` and `B.PosDef` (strictly positive definite in Mathlib's `Matrix.PosDef`);

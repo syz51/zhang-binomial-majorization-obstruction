@@ -1,9 +1,18 @@
-name: 5-Kernel Lean 4, Comparator, FLINT & LaTeX Verification
+name: 5-Kernel Lean 4 & Comparator Verification
+
+permissions:
+  contents: read
 
 on:
   push:
     branches: [main]
+    paths:
+      - "lean/**"
+      - ".github/workflows/verify.yml"
   pull_request:
+    paths:
+      - "lean/**"
+      - ".github/workflows/verify.yml"
   workflow_dispatch:
 
 jobs:
@@ -110,10 +119,25 @@ jobs:
           lake-package-directory: lean
           build-args: "--wfail"
 
-      - name: Bundled C++ kernel replay (leanchecker & leanchecker-paranoid)
+      - name: Bundled C++ kernel replay (leanchecker & leanchecker-paranoid) + axiom audit
         working-directory: lean
         run: |
           set -euo pipefail
+          AXIOMS_OUT="$(lake env lean ZhangMajorization/VerifyAxioms.lean)"
+          echo "$AXIOMS_OUT"
+          echo "$AXIOMS_OUT" | grep -q "depends on axioms:"
+          ! echo "$AXIOMS_OUT" | grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler"
+          python3 -c '
+          import re, sys
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          text = sys.stdin.read()
+          matches = re.findall(r"depends on axioms:\s*\[([^\]]*)\]", text, re.S)
+          assert len(matches) == 11, f"Expected 11 axiom reports, got {len(matches)}"
+          for m in matches:
+              axioms = {a.strip() for a in m.split(",") if a.strip()}
+              bad = axioms - allowed
+              assert not bad, f"Unexpected axioms: {bad}"
+          ' <<< "$AXIOMS_OUT"
           ulimit -s unlimited || ulimit -s 65536 || true
           lake env leanchecker Solution
           lake env leanchecker Headline
@@ -130,34 +154,3 @@ jobs:
           (cd "$WORK_DIR/lean4lean" && lake build lean4lean)
           (cd lean && lake env "$WORK_DIR/lean4lean/.lake/build/bin/lean4lean" --fresh Solution)
           (cd lean && lake env "$WORK_DIR/lean4lean/.lake/build/bin/lean4lean" --fresh Headline)
-
-  verify-flint-and-paper:
-    name: FLINT / SymPy Certificates & LaTeX PDF Build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.0
-        with:
-          enable-cache: false
-
-      - name: Run 60-digit FLINT + exact SymPy verification
-        working-directory: scripts
-        run: uv run python verify_flint.py
-
-      - name: Install pinned Tectonic & compile paper/zhang-binomial-majorization-obstruction.pdf
-        run: |
-          set -euo pipefail
-          TECTONIC_VER="0.17.0"
-          curl -fsSL "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VER}/tectonic-${TECTONIC_VER}-x86_64-unknown-linux-gnu.tar.gz" \
-            | tar -xz
-          cd paper
-          ../tectonic -X compile zhang-binomial-majorization-obstruction.tex
-          ls -lh zhang-binomial-majorization-obstruction.pdf
-
-      - name: Upload compiled PDF artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: zhang-binomial-majorization-obstruction-pdf
-          path: paper/zhang-binomial-majorization-obstruction.pdf

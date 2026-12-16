@@ -55,7 +55,7 @@ def acb_mat_herm_eigs(M: flint.acb_mat) -> list[flint.arb]:
 
 
 def check_1_d2_and_d3_classification() -> None:
-    print("=== Check 1: Theorem 1 (2x2 Classification & 3x3 Positive-Trace Counterexample) ===")
+    print("=== Check 1: Theorem 1 (2x2 Classification) & Remark 3 (3x3 Positive-Trace Counterexample) ===")
     # 1a. Commuting pair equality check
     A_c = sp.Matrix([[2, 1], [1, 2]])
     B_c = sp.Matrix([[-1, 3], [3, -1]])
@@ -84,7 +84,7 @@ def check_1_d2_and_d3_classification() -> None:
     assert sp.simplify(symm_binomial_op(A_km, B_km, 5).trace()) == -138
     print("  [PASS] Kumar-Meka Footnote 2 witness: tr(H)=-3, tr(R_5)=-138 < -123=tr(H^5)")
 
-    # 1d. Theorem 1(iii): 3x3 positive-trace counterexample for odd k = 5, 7, 9, 11
+    # 1d. Remark 3: 3x3 positive-trace counterexample for odd k = 5, 7, 9, 11
     A_d3 = sp.Matrix([[4, 0, 0], [0, 0, 0], [0, 0, -2]])
     B_d3 = sp.Matrix([[0, 0, 0], [0, 0, 1], [0, 1, 0]])
     H_d3 = A_d3 + B_d3
@@ -133,7 +133,7 @@ def check_1_d2_and_d3_classification() -> None:
 
 
 def check_2_f_fourth_separation() -> None:
-    print("=== Check 2: Proposition 2 (f^(4) > 0 Pauli Separation) ===")
+    print("=== Check 2: Example 4 (f^(4) > 0 Pauli Separation) ===")
     Az = sp.Matrix([[1, 0], [0, -1]])
     Bx = sp.Matrix([[0, 1], [1, 0]])
     H = Az + Bx
@@ -172,7 +172,7 @@ def check_2_f_fourth_separation() -> None:
 
 
 def check_3_tridiagonal_mechanism_and_spd_obstruction() -> None:
-    print("=== Check 3: Lemma 6, Theorem 3 & Table 1 (3x3 SPD Obstruction, k = 3..10) ===")
+    print("=== Check 3: Lemma 6, Theorem 2 & Table 1 (3x3 SPD Obstruction, k = 3..10) ===")
     # 3a. Symbolic tridiagonal degenerate-top identity (Lemma 6)
     h1, h3, a11, a22, a33, a, b = sp.symbols("h1 h3 a11 a22 a33 a b")
     H_sym = sp.diag(h1, h1, h3)
@@ -182,12 +182,12 @@ def check_3_tridiagonal_mechanism_and_spd_obstruction() -> None:
     d6_sym = sp.expand((symm_binomial_op(A_sym, B_sym, 6) - H_sym**6)[0, 0])
     assert sp.simplify(d5_sym - (-6 * a**2 * b**2 * (h1 - h3))) == 0
     assert sp.simplify(d6_sym - (-2 * a**2 * b**2 * (h1 - h3) * (13 * h1 + 5 * h3))) == 0
-    # Unperturbed specialization (h1=6, h3=2, a11=a22=3, a33=1, a=b=1) cited in Proof of Theorem 3
+    # Unperturbed specialization (h1=6, h3=2, a11=a22=3, a33=1, a=b=1) cited in Proof of Theorem 2
     sub_unpert = {h1: 6, h3: 2, a11: 3, a22: 3, a33: 1, a: 1, b: 1}
     assert d5_sym.subs(sub_unpert) == -24 and d6_sym.subs(sub_unpert) == -704
     print("  [PASS] Lemma 6 symbolic identities & unperturbed values: (D_5)_11 = -24, (D_6)_11 = -704")
 
-    # 3b. Theorem 3 SPD witness and Table 1 (k = 3..10)
+    # 3b. Theorem 2 SPD witness and Table 1 (k = 3..10)
     A3 = sp.Matrix([[3, 1, 0], [1, 3, 1], [0, 1, 1]])
     B3 = sp.Matrix([[3, -1, 0], [-1, sp.Rational(149, 50), -1], [0, -1, 1]])
     H3 = A3 + B3

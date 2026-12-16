@@ -24,8 +24,9 @@ namespace ZhangMajorization
 
 section ZhangConj55MatrixResolution
 
-/-- **Commuting Equality (All Dimensions `m`, All Degrees `k`):**
-Whenever `A * B = B * A`, the symmetric binomial operator agrees identically with `(A + B)^k`. -/
+/-- **Table B (Known/Classical; Commuting Binomial Equality, All Dimensions `m`, All Degrees `k`):**
+Whenever `A * B = B * A`, the symmetric binomial operator agrees identically with `(A + B)^k`
+(formalized for completeness; excluded from `Statement.lean` and `comparator.json`). -/
 theorem zhang_commuting_eq {m : Type*} [Fintype m] [DecidableEq m]
     {A B : Matrix m m ℂ} (hcomm : A * B = B * A) (k : ℕ) :
     symmBinomialOpC A B k = (A + B) ^ k := by
@@ -353,9 +354,11 @@ theorem zhang_conj55_d2_even_matrix {A B : Matrix (Fin 2) (Fin 2) ℂ}
   ⟨(hA.add hB).pow (2 * n), symmBinomialOpC_isHermitian hA hB (2 * n),
     zhang_conj55_d2_even_matrix_aux hA hB n _ _⟩
 
-/-- **Theorem 1(ii) (Sufficiency for All Odd `k = 2n + 1`, `n : ℕ`, Including `k = 1, 3`):**
+/-- **Table B (All-`n` Nonnegative-Trace Odd-Degree Sufficiency, `n : ℕ`, Including `k = 1, 3`):**
 For EVERY Hermitian pair `A, B : Matrix (Fin 2) (Fin 2) ℂ` with `0 ≤ Re tr(A + B)` and
-EVERY `n : ℕ`, `(A + B)^{2n+1} ≺_w R_{2n+1}(A, B)`. -/
+EVERY `n : ℕ`, `(A + B)^{2n+1} ≺_w R_{2n+1}(A, B)` (formalized for completeness; excluded from
+`Statement.lean` and `comparator.json` in favor of the full `iff` theorem
+`zhang_conj55_d2_odd_iff_matrix`). -/
 theorem zhang_conj55_d2_odd_nonneg_trace_matrix {A B : Matrix (Fin 2) (Fin 2) ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (htr : 0 ≤ ((A + B).trace).re) (n : ℕ) :
     ∃ (hH : ((A + B) ^ (2 * n + 1)).IsHermitian)
@@ -637,12 +640,13 @@ private lemma block12_symmBinomialOpC (a b : ℂ) (M N : Matrix (Fin 2) (Fin 2) 
   norm_num
   exact (add_pow a b k).symm
 
-/-- **Theorem 1(iii) (`3 × 3` Indefinite Positive-Trace Counterexample for All Odd `k ≥ 5`):**
+/-- **Table B / Remark 3 (`3 × 3` Indefinite Positive-Trace Counterexample for All Odd `k ≥ 5`):**
 For `A = diag(4, 0, -2)` and `B = E₂₃ + E₃₂` in `Matrix (Fin 3) (Fin 3) ℂ`:
 1. `A` and `B` are Hermitian with `Re tr(A + B) = 2 > 0`;
 2. For EVERY `n ≥ 2` (every odd degree `2n + 1 ≥ 5`),
    `Re tr(R_{2n+1}(A, B)) < Re tr((A + B)^{2n+1})`;
-3. At `k = 5`, the exact trace gap is `Re tr(R_5(A, B) - (A + B)^5) = -40`. -/
+3. At `k = 5`, the exact trace gap is `Re tr(R_5(A, B) - (A + B)^5) = -40`.
+(Supporting remark formalized for completeness; excluded from `Statement.lean` and `comparator.json`.) -/
 theorem zhang_conj55_d3_pos_trace_odd_counterexample :
     let A : Matrix (Fin 3) (Fin 3) ℂ := !![4, 0, 0; 0, 0, 0; 0, 0, -2]
     let B : Matrix (Fin 3) (Fin 3) ℂ := !![0, 0, 0; 0, 0, 1; 0, 1, 0]
@@ -720,10 +724,11 @@ theorem zhang_conj55_d3_pos_trace_odd_counterexample :
     norm_num
   exact ⟨hAh, hBh, htr2, hodd_all, hk5⟩
 
-/-- **Proposition 2 (Matrix-Level `f⁽⁴⁾ > 0` Separation of Kumar–Meka Thm. 9 from Weak Majorization):**
+/-- **Table B / Example 4 (Matrix-Level `f⁽⁴⁾ > 0` Separation of Kumar–Meka Thm. 9 from Weak Majorization):**
 For `f(x) = x³ - 10x + (1/100) x⁴` (`f⁽⁴⁾ = 6/25 > 0`) on raw `A = !![1, 0; 0, -1]`,
 `B = !![0, 1; 1, 0]`, the matrix trace inequality holds (`Re tr(f(A + B)) < Re tr(R_f(A, B))`),
-yet the top eigenvalue strictly violates weak majorization (`λ_0(R_f(A, B)) < λ_0(f(A + B))`). -/
+yet the top eigenvalue strictly violates weak majorization (`λ_0(R_f(A, B)) < λ_0(f(A + B))`).
+(Supporting example formalized for completeness; excluded from `Statement.lean` and `comparator.json`.) -/
 theorem f_fourth_pos_separates_km9_from_weak_maj_matrix :
     let A : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
     let B : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]

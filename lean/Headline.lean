@@ -3,10 +3,10 @@ import Solution
 /-!
 # Headline Five-Minute Referee Showcase (`Headline.lean`)
 
-Two self-contained headline corollaries stated **directly in raw Mathlib primitives**
+Two self-contained flagship theorems stated **directly in raw Mathlib primitives**
 (`Matrix.IsHermitian`, `Matrix.PosDef`, `Matrix.trace`, `Matrix.IsHermitian.eigenvalues₀`,
 `Monotone`, `MonotoneOn`) with zero custom wrapper definitions in the theorem statements,
-so any external auditor can verify the paper's flagship theorems in five minutes without
+so any external auditor can verify the paper's two main theorems in five minutes without
 opening `Defs.lean`.
 -/
 
@@ -16,20 +16,15 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace ZhangMajorization.Headline
 
-/-- **Headline Theorem 1 (Complete `2 × 2` Classification of Zhang Conj. 5.5 & `3 × 3` Positive-Trace Failure):**
-(i) Commuting matrices give exact equality `R_k(A, B) = (A + B)^k` for all `k`.
-(ii) On `2 × 2` Hermitian matrices, `(A + B)^{2n} ≺_w R_{2n}(A, B)` unconditionally for all `n`,
-and for noncommuting `A, B` (`A * B ≠ B * A`) and all odd `2n + 1 ≥ 5`,
-`(A + B)^{2n+1} ≺_w R_{2n+1}(A, B) ↔ Re tr(A + B) ≥ 0`.
-(iii) On `3 × 3` Hermitian matrices, `Re tr(A + B) ≥ 0` does not suffice: there exist Hermitian
-`A, B` with `Re tr(A + B) = 2 > 0` whose trace strictly fails `Re tr(R_{2n+1}) < Re tr((A + B)^{2n+1})`
-for every `n ≥ 2`. -/
-theorem elementary_zhang_conj55_d2_and_d3 :
-    (∀ {m : Type*} [Fintype m] [DecidableEq m] {A B : Matrix m m ℂ},
-      A * B = B * A → ∀ (k : ℕ),
-      (1 / 2 : ℂ) • ∑ p ∈ Finset.range (k + 1),
-        ((Nat.choose k p : ℕ) : ℂ) • (A ^ p * B ^ (k - p) + B ^ (k - p) * A ^ p) =
-        (A + B) ^ k) ∧
+/-- **Headline Theorem 1 (Complete `2 × 2` Classification for Zhang's Conjecture 5.5):**
+(i) For all `2 × 2` Hermitian matrices `A, B` and every `n : ℕ`,
+    `(A + B)^{2n} ≺_w R_{2n}(A, B)` unconditionally.
+(ii) For all noncommuting `2 × 2` Hermitian matrices `A, B` (`A * B ≠ B * A`) and every odd
+     degree `2n + 1 ≥ 5` (`2 ≤ n`),
+     `(A + B)^{2n+1} ≺_w R_{2n+1}(A, B) ↔ 0 ≤ Re tr(A + B)`,
+     and whenever `Re tr(A + B) < 0`, strict trace failure
+     `Re tr(R_{2n+1}(A, B)) < Re tr((A + B)^{2n+1})` holds. -/
+theorem elementary_zhang_conj55_d2 :
     (∀ {A B : Matrix (Fin 2) (Fin 2) ℂ}, A.IsHermitian → B.IsHermitian → ∀ (n : ℕ),
       let R2n : Matrix (Fin 2) (Fin 2) ℂ :=
         (1 / 2 : ℂ) • ∑ p ∈ Finset.range (2 * n + 1),
@@ -47,21 +42,9 @@ theorem elementary_zhang_conj55_d2_and_d3 :
       ((hH.eigenvalues₀ 0 ≤ hR.eigenvalues₀ 0 ∧
         hH.eigenvalues₀ 0 + hH.eigenvalues₀ 1 ≤ hR.eigenvalues₀ 0 + hR.eigenvalues₀ 1) ↔
         0 ≤ ((A + B).trace).re) ∧
-      (((A + B).trace).re < 0 → (R2n1.trace).re < (((A + B) ^ (2 * n + 1)).trace).re)) ∧
-    (∃ (A B : Matrix (Fin 3) (Fin 3) ℂ),
-      A.IsHermitian ∧ B.IsHermitian ∧ ((A + B).trace).re = 2 ∧
-      ∀ (n : ℕ), 2 ≤ n →
-        let R2n1 : Matrix (Fin 3) (Fin 3) ℂ :=
-          (1 / 2 : ℂ) • ∑ p ∈ Finset.range (2 * n + 1 + 1),
-            ((Nat.choose (2 * n + 1) p : ℕ) : ℂ) •
-              (A ^ p * B ^ (2 * n + 1 - p) + B ^ (2 * n + 1 - p) * A ^ p)
-        (R2n1.trace).re < (((A + B) ^ (2 * n + 1)).trace).re) := by
-  refine ⟨fun hcomm k => ZhangMajorization.zhang_commuting_eq hcomm k,
-    fun hA hB n => ZhangMajorization.zhang_conj55_d2_even_matrix hA hB n,
-    fun hA hB hnc _n hn => ZhangMajorization.zhang_conj55_d2_odd_iff_matrix hA hB hnc hn, ?_⟩
-  have h := ZhangMajorization.zhang_conj55_d3_pos_trace_odd_counterexample
-  dsimp only at h
-  exact ⟨_, _, h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
+      (((A + B).trace).re < 0 → (R2n1.trace).re < (((A + B) ^ (2 * n + 1)).trace).re)) :=
+  ⟨fun hA hB n => ZhangMajorization.zhang_conj55_d2_even_matrix hA hB n,
+   fun hA hB hnc _n hn => ZhangMajorization.zhang_conj55_d2_odd_iff_matrix hA hB hnc hn⟩
 
 /-- **Headline Theorem 2 (`3 × 3` Strictly Positive Definite Obstruction to Zhang Prop. 5.1 & Thm. 5.3):**
 There exist explicit `3 × 3` strictly positive definite matrices `A, B > 0` with simple-spectrum
@@ -118,5 +101,58 @@ theorem elementary_zhang_3x3_spd_obstruction :
     h.1, h.2.1, h.2.2.1, ⟨h.2.2.2.1, h.2.2.2.2.1⟩, ?_, h.2.2.2.2.2.2⟩
   intro m l c hc f hf W
   exact (h.2.2.2.2.2.1 m l c hc f hf W).1
+
+/-! ## Concrete Non-Vacuity Witnesses -/
+
+/-- Non-vacuity witness for Headline Theorem 1: Pauli matrices `σ_z, σ_x` at degree `k = 4`
+satisfy raw-Mathlib weak majorization `(σ_z + σ_x)^4 ≺_w R_4(σ_z, σ_x)`. -/
+example :
+    let A : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
+    let B : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
+    let R4 : Matrix (Fin 2) (Fin 2) ℂ :=
+      (1 / 2 : ℂ) • ∑ p ∈ Finset.range (2 * 2 + 1),
+        ((Nat.choose (2 * 2) p : ℕ) : ℂ) • (A ^ p * B ^ (2 * 2 - p) + B ^ (2 * 2 - p) * A ^ p)
+    ∃ (hH : ((A + B) ^ (2 * 2)).IsHermitian) (hR : R4.IsHermitian),
+      hH.eigenvalues₀ 0 ≤ hR.eigenvalues₀ 0 ∧
+        hH.eigenvalues₀ 0 + hH.eigenvalues₀ 1 ≤ hR.eigenvalues₀ 0 + hR.eigenvalues₀ 1 := by
+  intro A B
+  have hA : A.IsHermitian := by
+    rw [Matrix.IsHermitian]; ext i j; fin_cases i <;> fin_cases j <;>
+      simp [A, Matrix.conjTranspose_apply]
+  have hB : B.IsHermitian := by
+    rw [Matrix.IsHermitian]; ext i j; fin_cases i <;> fin_cases j <;>
+      simp [B, Matrix.conjTranspose_apply]
+  exact elementary_zhang_conj55_d2.1 hA hB 2
+
+/-- Non-vacuity witness for Headline Theorem 2: strict negativity of the top-projection traces
+`Re tr(E₁ (R_5 - H^5)) < 0` and `Re tr(E₁ (R_6 - H^6)) < 0`, together with non-vanishing of
+`R_5 - H^5` and `R_6 - H^6` (the `m = l = 0` specialization of nonexistence). -/
+example :
+    ∃ (A B : Matrix (Fin 3) (Fin 3) ℂ),
+      A.PosDef ∧ B.PosDef ∧
+      A + B = Matrix.diagonal ![(6 : ℂ), (299 / 50 : ℂ), 2] ∧
+      let E1 : Matrix (Fin 3) (Fin 3) ℂ := !![1, 0, 0; 0, 0, 0; 0, 0, 0]
+      let R5 : Matrix (Fin 3) (Fin 3) ℂ :=
+        (1 / 2 : ℂ) • ∑ p ∈ Finset.range (5 + 1),
+          ((Nat.choose 5 p : ℕ) : ℂ) • (A ^ p * B ^ (5 - p) + B ^ (5 - p) * A ^ p)
+      let R6 : Matrix (Fin 3) (Fin 3) ℂ :=
+        (1 / 2 : ℂ) • ∑ p ∈ Finset.range (6 + 1),
+          ((Nat.choose 6 p : ℕ) : ℂ) • (A ^ p * B ^ (6 - p) + B ^ (6 - p) * A ^ p)
+      ((E1 * (R5 - (A + B) ^ 5)).trace).re < 0 ∧
+      ((E1 * (R6 - (A + B) ^ 6)).trace).re < 0 ∧
+      (0 : Matrix (Fin 3) (Fin 3) ℂ) ≠ R5 - (A + B) ^ 5 ∧
+      (0 : Matrix (Fin 3) (Fin 3) ℂ) ≠ R6 - (A + B) ^ 6 := by
+  rcases elementary_zhang_3x3_spd_obstruction with ⟨A, B, hA, hB, hH, ⟨hd5, hd6⟩, hno5, hno6⟩
+  refine ⟨A, B, hA, hB, hH, ?_, ?_, ?_, ?_⟩
+  · rw [hd5]; norm_num
+  · rw [hd6]; norm_num
+  · have h5 := hno5 0 0 Fin.elim0 (fun j => Fin.elim0 j) Fin.elim0 (fun j => Fin.elim0 j) Fin.elim0
+    dsimp only at h5
+    rw [Finset.univ_eq_empty, Finset.sum_empty, Finset.sum_empty, add_zero] at h5
+    exact h5
+  · have h6 := hno6 0 0 Fin.elim0 (fun j => Fin.elim0 j) Fin.elim0 (fun j => Fin.elim0 j) Fin.elim0
+    dsimp only at h6
+    rw [Finset.univ_eq_empty, Finset.sum_empty, Finset.sum_empty, add_zero] at h6
+    exact h6
 
 end ZhangMajorization.Headline
